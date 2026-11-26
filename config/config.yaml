@@ -1,0 +1,29 @@
+# Committed defaults. Machine-specific values (server, database, credentials)
+# belong in .env, which overrides anything here. See config/settings.py.
+
+database:
+  # Joel bonus database (business unit JC). Set DB_SERVER / DB_NAME in .env to override.
+  server: localhost\MSSQLSERVER01
+  name: STPTM13000
+  driver: ODBC Driver 17 for SQL Server
+  trusted_connection: true   # Windows authentication for local dev
+  username: ""
+  password: ""
+  trust_server_certificate: true
+
+web:
+  host: 0.0.0.0   # listen on all network cards so other PCs on the network can open it
+  port: 5005      # Doornkop 5000, Tshepong 5001, Pakisa 5002, Mponeng 5003, Moab 5004, Joel 5005
+  debug: true
+
+scope:
+  # Only the stope team crews of the Joel stoping bonus (JC_202505_STOPE_REV02) are analysed:
+  # payroll codes KA (stope team), BF (driller), RX (equipping) and their safety bonus 71 / 71C.
+  # Stoping miners (PAYROLL.TABLENAME = MINERSEARN: codes DR, 71B and the stores / equipper miners'
+  # KA and RX) are excluded; the dashboard shows their total as a note only.
+  gang_types:
+    - STOPE BREAKING
+    - STOPE CLEANING
+    - CENTRE GULLY
+    - MONOWINCH
+    - EQUIPPING
