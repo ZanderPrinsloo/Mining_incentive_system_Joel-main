@@ -1053,6 +1053,148 @@ def crew_labour(f):
     return {"people": people, "crews": crews}
 
 
+GT_SHORT = {BREAKING: "Breaking", "STOPE CLEANING": "Cleaning", "CENTRE GULLY": "Centre gully",
+            "MONOWINCH": "Monowinch", "EQUIPPING": "Equipping"}
+
+
+def _wp_type(w, rate_type):
+    """Joel has no workplace rate type (every workplace is 'STP'), so the type is the REV02 mining factor applied to
+    the workplace in the gang-link table, else the bonus table the crew is paid from."""
+    if (w.get("dcut") or 0) > 0:
+        return "Double cut"
+    if (w.get("winze") or 0) > 0 or (w.get("dwinze") or 1) > 1.0001:
+        return "Winze"
+    if (w.get("ledge") or 0) > 0:
+        return "Ledging"
+    if (w.get("steep") or 1) > 1.0001:
+        return "Steep stope (35°+)"
+    if "DRIVE" in (rate_type or "").upper():
+        return "Drive (Appendix II)"
+    return "Normal stope (Appendix I)"
+
+
+def gang_compare(f):
+    """Gang Analysis -> Compare Gangs and Crew Ranking (one feed, like the sister dashboards), for the selected months
+    and all sections / stope team gang types (both tabs have their own section box):
+      crews      - one row per crew per month (crews with a stope breaking gang; the crew code is the breaking gang code)
+      labour     - per crew x month x gang x wage code (participants, officials excluded)
+      workplaces - per crew x month x workplace of the breaking gang.
+    A crew is the breaking gang plus the cleaning, centre gully, monowinch and equipping gangs linked to it in
+    GANGLINKEARN<P>; the section-average equipping gangs (S_AVG) belong to no crew. Months before 202108 have no crews.
+
+    m2 = the breaking gang's survey m² (before the stoping-width factor); bonus_m2 = WORKPLACETOTALSQM of the same
+    workplaces (after the factor); labour = CREWLABOUR (breaking + cleaning, the labour Appendix I / II is looked up
+    with); labour_all = GANGSHIFTS ÷ MONTHSHIFTS of every gang of the crew. Calc parts (EMPLOYEE* / EQUIPPING* columns)
+    add up to the production bonus, as on Bonus by Component. paid* = payroll (KA + RX, BF, 71 / 71C). saf / saf_full =
+    the crew's safety bonus before personal AWOP against what a clean record earns (25% × CREWFULLSTOPINGBONUS × shifts ÷
+    month shifts × EMPLOYEEFACTOR × safety-rep rate). Attendance from SHIFTS_WORKED, AWOP_SHIFTS, MONTHSHIFTS."""
+    out = {"crews": [], "labour": [], "workplaces": [], "period_labels": {}}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        labs = dict(zip(f.periods, ex.map(_crew_labour_period, f.periods)))
+    calc_keys = ("stoping", "sweepings", "midmonth", "driller", "awop", "penalty", "safety")
+    for p in f.periods:
+        facts = period_facts(p)
+        out["period_labels"][p] = ("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[int(p[4:]) - 1]
+                                   + "-" + p[2:4])
+        if not facts["has_crew_cols"]:
+            continue
+        lab = labs[p]
+        gang_of = {g["gang"]: g for g in facts["gangs"]}
+        wp_info = {w["workplace"]: w for w in facts["workplaces"]}
+        gwps = defaultdict(list)
+        for w in facts["gang_workplaces"]:
+            gwps[w["gang"]].append(w)
+        crews = {}
+        for g in facts["gangs"]:
+            if g["crew"] and g["gang_type"] in SCOPE and g["section"] != SAVG:
+                crews.setdefault((g["section"], g["crew"]), []).append(g)
+        crew_key = {g["gang"]: k for k, gs in crews.items() for g in gs}
+
+        def new():
+            return {"paid": 0.0, "paid_prod": 0.0, "paid_drill": 0.0, "paid_saf": 0.0, "saf": 0.0, "saf_full": 0.0,
+                    "shifts": 0.0, "poss": 0.0, "awop_sh": 0.0, "people": 0, **dict.fromkeys(calc_keys, 0.0),
+                    "pt": defaultdict(int)}
+        acc = defaultdict(new)
+        for r in facts["payroll"]:
+            k = crew_key.get(r["gang"])
+            if k and r["kind"] != "recovery" and r["group"] == "team" and r["component"] in ("production", "safety"):
+                a = acc[k]
+                a["paid"] += r["value"]
+                a["paid_saf" if r["component"] == "safety" else "paid_drill" if r["code"] == "BF" else "paid_prod"] += r["value"]
+        for x in facts["people"]:
+            k = crew_key.get(x["gang"])
+            if not k:
+                continue
+            a, g = acc[k], gang_of[x["gang"]]
+            for c in calc_keys:
+                a[c] += x[c]
+            if g.get("crew_full") and x.get("ms"):
+                a["saf"] += x["safety"] - x["awop_safety"]
+                a["saf_full"] += (0.25 * g["crew_full"] * (x["shifts"] or 0) / x["ms"]
+                                  * (x["emp_factor"] or 1) * (x["rep"] or 1))
+        for r in lab["rows"]:
+            k = crew_key.get(r["gang"])
+            if not k:
+                continue
+            a = acc[k]
+            a["shifts"] += r["shifts"] or 0
+            a["poss"] += (r["employees"] or 0) * (r["ms"] or 0)
+            a["awop_sh"] += r["awop_shifts"] or 0
+            a["pt"][r["gang_type"]] += r["employees"] or 0
+            out["labour"].append({"period": p, "section": k[0], "crew": k[1], "gang": r["gang"],
+                                  "gtype": GT_SHORT.get(r["gang_type"], r["gang_type"].title()),
+                                  "wc": r["wagecode"] or "", "descr": r["descr"] or "", "n": int(r["employees"] or 0),
+                                  "shifts": round(r["shifts"] or 0, 1),
+                                  "bonus": round((r["prod"] or 0) + (r["safety"] or 0), 2)})
+        for x in lab["persons"]:
+            if (x["section"], x["crew"]) in crews:
+                acc[(x["section"], x["crew"])]["people"] += 1
+        for (sec, crew), gs in crews.items():
+            brk = [g for g in gs if g["gang_type"] == BREAKING]
+            if not brk:
+                continue
+            b = next((g for g in brk if g["gang"] == crew), brk[0])
+            codes = [c for g in gs for c in (g["lti_code"], g["crew_lti_code"])]
+            a = acc[(sec, crew)]
+            seen, bonus_m2 = set(), 0.0
+            for g in brk:
+                for w in gwps.get(g["gang"], []):
+                    if w["workplace"] in seen:
+                        continue
+                    seen.add(w["workplace"])
+                    info = wp_info.get(w["workplace"], {})
+                    adj = info.get("bonus_m2") or 0.0
+                    bonus_m2 += adj
+                    out["workplaces"].append({"period": p, "section": sec, "crew": crew, "workplace": w["workplace"],
+                                              "name": w["name"] or info.get("name") or "",
+                                              "wtype": _wp_type(w, b["rate_type"]),
+                                              "pre": round(w["m2"] or 0, 1), "adj": round(adj, 1)})
+            pt = a["pt"]
+            out["crews"].append({
+                "period": p, "section": sec, "crew": crew,
+                "gangs": ", ".join(sorted(g["gang"] for g in gs if g["gang"] != crew)),
+                "rate_type": b["rate_type"] or "",
+                "m2": round(max(g["m2"] or 0 for g in brk), 1), "bonus_m2": round(bonus_m2, 1), "wps": len(seen),
+                "labour": b["sys_labour"] or sum(lab["glab"].get(g["gang"]) or 0 for g in gs
+                                                 if g["gang_type"] in (BREAKING, "STOPE CLEANING")),
+                "labour_all": sum(lab["glab"].get(g["gang"]) or 0 for g in gs),
+                "table": b["crew_full"] is not None and b["crew_full"] > 0,
+                "crew_full": round(b["crew_full"] or 0, 2), "crew_stoping": round(b["crew_stoping"] or 0, 2),
+                **{c: round(a[c], 2) for c in calc_keys if c != "awop"}, "awop_pen": round(a["awop"], 2),
+                "paid": round(a["paid"], 2), "paid_prod": round(a["paid_prod"], 2),
+                "paid_drill": round(a["paid_drill"], 2), "paid_saf": round(a["paid_saf"], 2),
+                "sweep": round(a["sweepings"], 2), "saf": round(a["saf"], 2), "saf_full": round(a["saf_full"], 2),
+                "shifts": round(a["shifts"], 1), "poss": round(a["poss"], 1), "awop": round(a["awop_sh"], 1),
+                "people": a["people"], "people_b": pt[BREAKING], "people_c": pt["STOPE CLEANING"],
+                "people_cg": pt["CENTRE GULLY"] + pt["MONOWINCH"], "people_e": pt["EQUIPPING"],
+                "lti": max(map(_lti_count, codes), default=0),
+                "dress": max(map(_dressing_count, codes), default=0),
+                "pivot": b["phys_rate"] is not None and b["phys_rate"] < 90,
+                "phys": b["phys_rate"],
+            })
+    return out
+
+
 def labour_analysis(f):
     """Rows per month and section for the Labour Analysis tab; the page adds them up for the chosen
     period / section / wage code. m² = survey m², bonus = stope team payroll (same as the dashboard)."""

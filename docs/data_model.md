@@ -106,6 +106,24 @@ Labour = `GANGSHIFTS ÷ MONTHSHIFTS`, rounded (as the bonus system counts it). T
 so "Eff Shifts" = `SHIFTS_WORKED`. Sick leave = days with a Harmony sick code (C, S, c, s, f, F, m, M, p, 2, 7) in
 `BONUSSHIFTS`, own-section row only — **the Joel time office should confirm the code legend.**
 
+## Compare Gangs and Crew Ranking (Gang Analysis → 5 and 6)
+
+`/api/gang-compare` (`queries.gang_compare`), one request shared by both tabs, as in the sister dashboards: per crew
+per month ("crews"), per crew × month × gang × wage code ("labour") and per crew × month × breaking-gang workplace
+("workplaces"), for the selected months, all sections and stope team gang types (the tabs have their own section box).
+Joel's workplaces carry no rate type (all `STP`), so the workplace type is the REV02 mining factor on the workplace
+(double cut, winze, ledging, steep stope) or else the crew's table (`CREWRATETYPE`: Appendix I / II). Survey m² of the
+workplaces adds up to the crew's m² in every month (checked 202511–202610); Bonus m² = `WORKPLACETOTALSQM` (after the
+stoping-width factor). Crew = a stope breaking gang (its code is the crew code) plus
+the cleaning, centre gully, monowinch and equipping gangs linked to it; S_AVG gangs belong to no crew. Months before
+202108 have no crews in `GANGLINKEARN` and are not ranked. Per crew-month: breaking-gang survey m², `CREWLABOUR`
+(breaking + cleaning, the Appendix I / II labour), payroll production + safety of all the crew's gangs, calc sweepings
+penalty, safety given (before personal AWOP) vs 25% × `CREWFULLSTOPINGBONUS` pro rata (equal for every clean crew,
+checked 202511–202610; ×1.2 with the RGM factor in 202601, capped at 100% on the page), "table" =
+`CREWFULLSTOPINGBONUS` > 0 (m² reached the bonus table), LTI / dressing codes, Pivot < 90%, shifts / AWOP / month shifts
+from the participants. The page turns each parameter into a percentage and weights it with the user's points (saved in
+the browser as `joel_rk_weights`), the same scoring as the Tshepong dashboard.
+
 ## Partially paid months
 
 A month is "still being paid" when payroll is below 90% of the calculation **and** it is one of the two newest months.
