@@ -33,9 +33,13 @@ def _env_bool(name, default):
 DB_SERVER = os.getenv("DB_SERVER", _db.get("server", ""))
 DB_NAME = os.getenv("DB_NAME", _db.get("name", ""))
 DB_DRIVER = os.getenv("DB_DRIVER", _db.get("driver", "ODBC Driver 17 for SQL Server"))
-DB_TRUSTED = _env_bool("DB_TRUSTED", _db.get("trusted_connection", True))
-DB_USER = os.getenv("DB_USER", _db.get("username", ""))
+# DB_USER / DB_USERNAME and DB_PASSWORD (SQL login). When a user name is given and DB_TRUSTED is not set
+# explicitly, the SQL login is used instead of Windows authentication (a service account usually has no
+# access to a remote SQL Server).
+DB_USER = os.getenv("DB_USER") or os.getenv("DB_USERNAME") or _db.get("username", "")
 DB_PASSWORD = os.getenv("DB_PASSWORD", _db.get("password", ""))
+DB_TRUSTED = _env_bool("DB_TRUSTED", False if (DB_USER and os.getenv("DB_TRUSTED") is None)
+                       else _db.get("trusted_connection", True))
 DB_TRUST_CERT = _env_bool("DB_TRUST_CERT", _db.get("trust_server_certificate", True))
 
 SCOPE_GANG_TYPES = [t.strip().upper() for t in (_scope.get("gang_types") or [])]
@@ -43,6 +47,12 @@ SCOPE_GANG_TYPES = [t.strip().upper() for t in (_scope.get("gang_types") or [])]
 WEB_HOST = os.getenv("WEB_HOST", _web.get("host", "127.0.0.1"))
 WEB_PORT = int(os.getenv("WEB_PORT", _web.get("port", 5000)))
 WEB_DEBUG = _env_bool("WEB_DEBUG", _web.get("debug", True))
+
+
+def describe():
+    """The effective database settings for the log (never the password)."""
+    auth = "Windows authentication" if DB_TRUSTED else f"SQL login {DB_USER!r}"
+    return f"database {DB_NAME!r} on {DB_SERVER!r}, {auth}, driver {DB_DRIVER!r}"
 
 
 def db_configured():

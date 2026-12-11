@@ -26,6 +26,8 @@ You need on the server:
    DB_NAME=STPTM13000
    ```
    Joel uses **Windows authentication**: the account the service runs as must have read access to STPTM13000.
+   If that account cannot reach the SQL Server, add a SQL login instead (`DB_USERNAME=<sql login>` and
+   `DB_PASSWORD=<password>`); it is then used automatically. `logs\service.log` shows which one is in use.
    No stored procedures or extra database objects are needed — the dashboard only reads.
 
 ---

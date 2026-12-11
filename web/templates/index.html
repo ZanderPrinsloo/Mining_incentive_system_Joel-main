@@ -179,19 +179,19 @@
 <div id="filter-bar" class="py-2 px-3">
   <div class="d-flex flex-wrap align-items-end gap-3">
     <div>
-      <label for="sel-fy">Financial Year</label>
+      <label for="sel-fy">Financial Year <span class="ib" data-k="flt-fy"></span></label>
       <select id="sel-fy" class="form-select form-select-sm" style="min-width:190px"></select>
     </div>
     <div>
-      <label for="sel-from">Period From</label>
+      <label for="sel-from">Period From <span class="ib" data-k="flt-from"></span></label>
       <select id="sel-from" class="form-select form-select-sm" style="min-width:110px"></select>
     </div>
     <div>
-      <label for="sel-to">Period To</label>
+      <label for="sel-to">Period To <span class="ib" data-k="flt-to"></span></label>
       <select id="sel-to" class="form-select form-select-sm" style="min-width:110px"></select>
     </div>
     <div>
-      <label for="sel-section">Section</label>
+      <label for="sel-section">Section <span class="ib" data-k="flt-section"></span></label>
       <select id="sel-section" class="form-select form-select-sm" style="min-width:120px">
         <option value="ALL">All Sections</option>
       </select>
@@ -493,7 +493,7 @@
           <div class="section-header mb-1">Bonus by Component per Section &amp; Period <span class="badge badge-calc ms-1">Calc engine</span><span class="ib" data-k="calc-engine"></span></div>
           <p class="small text-muted mb-2">The same components as above, month by month. Click a section to switch it on or off;
             the graph and the table add up only the sections that are on.</p>
-          <div class="d-flex flex-wrap gap-2 mb-2" id="comp-sec-toggles"></div>
+          <div class="d-flex align-items-center mb-2"><div class="d-flex flex-wrap gap-2" id="comp-sec-toggles"></div><span class="ib" data-k="flt-comp-secs"></span></div>
           <div class="chart-wrap mb-3" style="height:340px"><canvas id="chart-comp-section"></canvas></div>
           <div class="table-wrap">
             <table class="table table-sm table-bordered table-hover mb-0">
@@ -531,11 +531,11 @@
             <span class="fw-semibold small text-muted">Include in Total Bonus:</span>
             <div class="form-check form-check-inline m-0">
               <input class="form-check-input rsqm-cb" type="checkbox" id="cb-rsqm-prod" checked>
-              <label class="form-check-label small" for="cb-rsqm-prod">Production Bonus</label>
+              <label class="form-check-label small" for="cb-rsqm-prod">Production Bonus</label><span class="ib" data-k="flt-rsqm-prod"></span>
             </div>
             <div class="form-check form-check-inline m-0">
               <input class="form-check-input rsqm-cb" type="checkbox" id="cb-rsqm-safety" checked>
-              <label class="form-check-label small" for="cb-rsqm-safety">Safety Bonus</label>
+              <label class="form-check-label small" for="cb-rsqm-safety">Safety Bonus</label><span class="ib" data-k="flt-rsqm-safety"></span>
             </div>
           </div>
         </div>
@@ -640,17 +640,19 @@
               <button class="btn btn-sm btn-outline-secondary" id="btn-gd-refresh" title="Refresh data">
                 <i class="bi bi-arrow-clockwise me-1"></i>Refresh
               </button>
-              <div class="form-check form-check-inline mb-0">
+              <div class="form-check form-check-inline mb-0 me-0">
                 <input class="form-check-input" type="checkbox" id="cb-gd-outliers" checked>
                 <label class="form-check-label small fw-semibold d-flex align-items-center gap-1" for="cb-gd-outliers" style="color:#fd7e14"
                        title="Robust z-score of log(R/m²) beyond ±3 against gangs of the same type in the same period (~3% of rows)">
                   <i class="bi bi-exclamation-triangle-fill"></i> Outliers only <span id="gd-outlier-count"></span>
                 </label>
               </div>
+              <span class="ib" data-k="flt-gd-outliers"></span>
               <label class="small fw-semibold mb-0" for="gd-sqm-range-filter">m² Range:</label>
               <select id="gd-sqm-range-filter" class="form-select form-select-sm" style="width:auto">
                 <option value="">All Ranges</option>
               </select>
+              <span class="ib" data-k="flt-gd-range"></span>
               <div class="dropdown">
                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
                         data-bs-auto-close="outside" aria-expanded="false" id="gd-prod-btn">
@@ -693,7 +695,7 @@
                   <th><input type="text" list="dl-gang"     class="dt-col-input" data-col="2" placeholder="Gang…"    autocomplete="off"></th>
                   <th><input type="text" list="dl-crew"     class="dt-col-input" data-col="3" placeholder="Crew…"    autocomplete="off"></th>
                   <th><input type="text" list="dl-gangtype" class="dt-col-input" data-col="4" placeholder="Type…"    autocomplete="off"></th>
-                  <th colspan="12"></th>
+                  <th colspan="12" class="text-start fw-normal"><span class="ib" data-k="flt-gd-cols"></span></th>
                 </tr>
               </thead>
               <tbody id="tbl-gang-detail-body"><tr><td colspan="17" class="empty-state">Open the Gang Detail tab to load.</td></tr></tbody>
@@ -730,15 +732,15 @@
             <div class="section-header mb-0" id="crew-top-title">Top 10 Crews: Whole Mine</div>
             <div class="ms-auto d-flex align-items-center gap-2 small">
               <label class="fw-semibold" for="crew-f-period">Period</label>
-              <select class="form-select form-select-sm" id="crew-f-period" style="width:auto"></select>
+              <select class="form-select form-select-sm" id="crew-f-period" style="width:auto"></select><span class="ib" data-k="flt-crew-period"></span>
               <label class="fw-semibold ms-2" for="crew-f-sort">Sort by</label>
               <select class="form-select form-select-sm" id="crew-f-sort" style="width:auto">
-                <option value="m2">Total m²</option><option value="achievement" disabled>Achievement (n/a at Joel)</option></select>
+                <option value="m2">Total m²</option><option value="achievement" disabled>Achievement (n/a at Joel)</option></select><span class="ib" data-k="flt-crew-sort"></span>
             </div>
           </div>
           <p class="small text-muted mb-2">Crews ranked by total m² over the selected months (achievement = m² ÷ planned m² is n/a at Joel: no planned m²). Click the sections to switch them on or off (any combination). Stope breaking gangs only: each crew
             is represented by its breaking gang. m²/Man = m² ÷ the breaking gang's labour. Total Bonus = payroll production + safety of the breaking gang.</p>
-          <div class="d-flex flex-wrap gap-2 mb-2" id="crew-sec-pick"></div>
+          <div class="d-flex align-items-center mb-2"><div class="d-flex flex-wrap gap-2" id="crew-sec-pick"></div><span class="ib" data-k="flt-crew-secs"></span></div>
           <div class="chart-wrap mb-3" style="height:360px"><canvas id="chart-crew-top"></canvas></div>
           <div class="table-wrap"><table class="table table-sm table-bordered table-hover mb-0">
             <thead><tr><th>#<span class="ib" data-k="cr-rank"></span></th><th>Crew<span class="ib" data-k="cr-crew"></span></th><th>Section<span class="ib" data-k="cr-sec"></span></th><th class="text-end">Total m²<span class="ib" data-k="cr-m2"></span></th><th class="text-end">Planned m²<span class="ib" data-k="cr-call"></span></th>
@@ -834,7 +836,7 @@
         <div class="d-flex align-items-center flex-wrap gap-2 mt-3 pt-2 border-top small">
           <label class="fw-semibold" for="rk-section">Section:</label>
           <select id="rk-section" class="form-select form-select-sm" style="width:auto"><option value="ALL">Whole mine</option></select>
-          <span class="ib" data-k="rk-section"></span>
+          <span class="ib" data-k="rk-f-section"></span>
           <label class="fw-semibold ms-2" for="rk-min">Worked at least</label>
           <input id="rk-min" type="number" min="1" step="1" class="form-control form-control-sm" style="width:70px">
           <span>month(s)</span>
@@ -882,9 +884,9 @@
                 <button class="btn btn-sm btn-light border dropdown-toggle" type="button" id="cl-sec-btn" data-bs-toggle="dropdown"
                         data-bs-auto-close="outside" style="min-width:150px">All Sections</button>
                 <div class="dropdown-menu p-2 small" id="cl-sec-menu" style="min-width:180px"></div>
-              </div>
+              </div><span class="ib" data-k="flt-cl-section"></span>
               <label class="fw-semibold ms-2" for="cl-f-period">Period</label>
-              <select class="form-select form-select-sm" id="cl-f-period" style="width:auto"></select>
+              <select class="form-select form-select-sm" id="cl-f-period" style="width:auto"></select><span class="ib" data-k="flt-cl-period"></span>
             </div>
           </div>
           <p class="small text-muted mb-2">One row per crew in the section (stope team gangs only; from the bonus system's participant rows,
@@ -900,10 +902,10 @@
             <div class="section-header mb-0">Best vs Worst Crews</div>
             <div class="ms-auto d-flex align-items-center gap-2 small"><span class="fw-semibold">Rank by</span>
               <select class="form-select form-select-sm" id="bw-rank" style="width:auto">
-                <option value="m2man" selected>m² per man</option><option value="ach" disabled>Achievement % (n/a at Joel)</option></select>
+                <option value="m2man" selected>m² per man</option><option value="ach" disabled>Achievement % (n/a at Joel)</option></select><span class="ib" data-k="flt-bw-rank"></span>
               <span class="fw-semibold ms-2">Compare</span>
               <select class="form-select form-select-sm" id="dr-n" style="width:auto">
-                <option value="5">5 vs 5</option><option value="10" selected>10 vs 10</option><option value="15">15 vs 15</option></select></div>
+                <option value="5">5 vs 5</option><option value="10" selected>10 vs 10</option><option value="15">15 vs 15</option></select><span class="ib" data-k="flt-bw-n"></span></div>
           </div>
           <p class="small text-muted mb-2">Crews ranked by performance — m² per man, the efficiency the Joel bonus table pays on (planned m² is not available at Joel).
             What do the best crews do differently from the worst? Arrows show where the worst crews are clearly worse (red) or better (green).</p>
@@ -913,7 +915,7 @@
             <tbody id="tbl-bw-body"><tr><td colspan="4" class="empty-state">Open this tab to load.</td></tr></tbody></table></div>
           <div class="d-flex align-items-center flex-wrap gap-2 mb-1 small">
             <span class="fw-semibold">Graph: performance against</span>
-            <select class="form-select form-select-sm" id="bw-factor" style="width:auto"></select>
+            <select class="form-select form-select-sm" id="bw-factor" style="width:auto"></select><span class="ib" data-k="flt-bw-factor"></span>
             <span class="text-muted">Each dot is a crew · <span style="color:#2E7D32">● best</span> · <span style="color:#E53935">● worst</span> · <span style="color:#9E9E9E">● others</span></span>
           </div>
           <div class="chart-wrap mb-3" style="height:380px"><canvas id="chart-bw"></canvas></div>
@@ -976,11 +978,11 @@
           <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
             <div class="section-header mb-0">Crew Safety Incidents</div>
             <div class="ms-auto d-flex align-items-center gap-2 small">
-              <span class="fw-semibold">Section</span><select class="form-select form-select-sm" id="sf-f-section" style="width:auto"></select>
+              <span class="fw-semibold">Section</span><select class="form-select form-select-sm" id="sf-f-section" style="width:auto"></select><span class="ib" data-k="flt-sf-section"></span>
               <span class="fw-semibold ms-2">Show</span><select class="form-select form-select-sm" id="sf-f-show" style="width:auto">
-                <option value="inc">Crews with an incident</option><option value="all">All crews</option></select>
+                <option value="inc">Crews with an incident</option><option value="all">All crews</option></select><span class="ib" data-k="flt-sf-show"></span>
               <span class="fw-semibold ms-2">Sort by</span><select class="form-select form-select-sm" id="sf-f-sort" style="width:auto">
-                <option value="ltis">Most LTIs</option><option value="lost">Most bonus lost</option><option value="rate">Highest incident rate</option></select>
+                <option value="ltis">Most LTIs</option><option value="lost">Most bonus lost</option><option value="rate">Highest incident rate</option></select><span class="ib" data-k="flt-sf-sort"></span>
             </div>
           </div>
           <p class="small text-muted mb-2">Crews ranked by incidents over the selected months. <b>Double-click a crew</b> to see its wage codes,
@@ -1276,6 +1278,29 @@ const BONUS_NOTE = 'Only stope team crews (breaking, cleaning, centre gully, mon
 const PAID_NOTE = 'Taken from what payroll actually paid for that month, including later top-ups and corrections for the same month.';
 const INFO = {
   // Filters
+  'flt-fy': ['Financial Year', 'A shortcut that fills in Period From and Period To with a Harmony financial year (July to June). If the year is not complete yet, it stops at the latest month in the system. Changing a period by hand switches this to "Custom range". Click <b>Apply</b> to update the dashboard.'],
+  'flt-from': ['Period From', 'The first production month to include. Click <b>Apply</b> to update the dashboard. If From is later than To, the two are swapped.'],
+  'flt-to': ['Period To', 'The last production month to include. Click <b>Apply</b> to update the dashboard. The most recent month may still be partly paid, so its bonus can look too low.'],
+  'flt-section': ['Section', 'Shows one mining section, or the whole mine with All Sections. Click <b>Apply</b> to update the dashboard.<br><b>Note:</b> Compare Gangs and Crew Ranking always load the whole mine and use their own Section box.'],
+  'flt-rsqm-prod': ['Production Bonus', 'Ticked = the production bonus payroll paid (codes KA, BF and RX) counts in the total bonus and the R/m² on this tab. Untick it to see the safety bonus per m² on its own.'],
+  'flt-rsqm-safety': ['Safety Bonus', 'Ticked = the safety bonus payroll paid (code 71) counts in the total bonus and the R/m² on this tab. Untick it to see the production bonus per m² on its own.'],
+  'flt-gd-outliers': ['Outliers only', 'Ticked = the table shows only gangs whose <b>R/m²</b> is very unusual compared with gangs of the same type in the same month. Untick it to see every gang.<br>The number in brackets is how many outliers there are for the filters at the top of the page; it does not change with the m² Range or the search boxes.<br>An outlier means <i>have a look</i>, not <i>wrong</i>. The Outlier column\'s info button explains how it is worked out.'],
+  'flt-gd-range': ['m² Range', 'Shows only the gangs whose m² for the month falls in the chosen size band, e.g. "200 to 250". It works together with Outliers only: with both on, you see only the outliers in that band.'],
+  'flt-gd-length': ['Show entries', 'How many rows the table shows on one page. It does not leave any rows out; use the page buttons below the table for the rest.'],
+  'flt-gd-search': ['Search', 'Keeps only the rows that contain what you type, in any column. Type more than one word to find rows that contain all of them, e.g. a section and a month. It works on top of the other filters, so untick Outliers only to search every gang.'],
+  'flt-gd-cols': ['Column search boxes', 'Type in a box, or pick from its list, to filter on that column only. Boxes filled in together must all match. Clear the box to remove the filter.'],
+  'flt-crew-period': ['Period', 'Ranks the crews on one month, or on all the months selected at the top of the page added together.'],
+  'flt-crew-sort': ['Sort by', 'What decides the top 10. Total m² = the crew\'s survey m² added up over the months. Achievement needs planned m², which Joel\'s database does not have, so it cannot be chosen.'],
+  'flt-crew-secs': ['Sections', 'Click a section to switch it off or on, in any combination. A crossed-out section is left out, and the top 10 is worked out again from the sections that are on.'],
+  'flt-comp-secs': ['Sections', 'Click a section to switch it off or on, in any combination. A crossed-out section is left out of the chart, the table and its totals.'],
+  'flt-cl-section': ['Section', 'Tick the sections whose crews you want to see, in any combination. This also sets which crews the Crew Drill Down can show.'],
+  'flt-cl-period': ['Period', 'Shows one month, or all the months selected at the top of the page. With all months, the averages are per month.'],
+  'flt-bw-rank': ['Rank by', 'What decides which crews are best and worst. m² per man = the crew\'s average m² per man over its months. Achievement needs planned m², which Joel\'s database does not have, so it cannot be chosen.'],
+  'flt-bw-n': ['Compare', 'How many crews are in each group, e.g. 10 vs 10 = the 10 best against the 10 worst. Crews that mined in fewer than 3 of the selected months are left out, so one odd month cannot decide it.'],
+  'flt-bw-factor': ['Graph: performance against', 'Chooses what goes along the bottom of the graph. Each dot is a crew, with its m² per man up the side. Dots that climb or fall from left to right suggest the two move together; a loose cloud means there is no clear link.'],
+  'flt-sf-section': ['Section', 'Shows the crews of one section, or of all sections. This box changes only this table.'],
+  'flt-sf-show': ['Show', '"Crews with an incident" = only crews with at least one incident in the selected months: a lost-time injury, a dressing case or a Pivot rating below 90%. "All crews" also lists the crews with a clean record.'],
+  'flt-sf-sort': ['Sort by', 'The order of the list. Most LTIs = lost-time injuries. Most bonus lost = rand of safety bonus lost. Highest incident rate = months with an incident ÷ months worked. Equal crews are ordered by bonus lost.'],
   'flt-gangtypes': ['Gang Types', `Tick the gang types to show across the whole dashboard (KPIs, charts, tables, gang detail, simulator), then click <b>Apply</b>.
     All ticked = all stope team types.<br><b>Note:</b> m² is the Survey's measurement per workplace and can't be split by gang type, so Total m²
     and the m² charts always show the section's full m². R/m² with only some types ticked = those types' bonus ÷ all m² — useful for comparing
@@ -2328,7 +2353,7 @@ const RK_GROUP_COLORS = { Production: ['#1565C0', '#42A5F5', '#0D47A1', '#64B5F6
 Object.assign(INFO, {
   'rk-points': ['Points per Parameter', 'Each parameter turns a crew\'s real result into a percentage, then multiplies it by the points you give it. A crew\'s score is the sum. Your points are remembered in this browser.'],
   'rk-scale': ['Percentages', '"Against the best crew": a crew\'s value ÷ the best crew\'s value (half the best m² per man = 50%). "Worst = 0%, best = 100%": spreads the crews out between the worst and the best. Parameters that already are percentages (attendance, incident-free months, months above entry level, safety achieved) are used as they are.'],
-  'rk-section': ['Section', 'Ranks only the crews of one section against each other. The best and worst crews used for the percentages are then the best and worst in that section.'],
+  'rk-f-section': ['Section', 'Ranks only the crews of one section against each other. The best and worst crews used for the percentages are then the best and worst in that section.'],
   'rk-min': ['Worked at least', 'Crews that worked fewer months than this are left out, so a crew with one good month does not top the list. The crews left out also do not count as best or worst crew.'],
   'rk-show': ['Show', 'How many crews the table and chart show. The ranking itself always includes every crew that qualifies (the chart shows at most 30).'],
   'rk-buttons': ['Reset / Set all to 0', 'Reset to defaults puts back the starting points (m² per man 5, total m² 2, months above entry level 2, incident-free months 4, sweeping penalty -3, attendance 2, AWOP -1). Set all to 0 clears every parameter so you can build your own.'],
@@ -3667,6 +3692,8 @@ function renderGangDetail(rows) {
                  { targets: [2], className: 'gd-gang' }, { targets: [16], className: 'text-center' }],
     createdRow: (tr, row) => { if (row[16]) tr.classList.add('gd-outlier-row'); },
   });
+  document.querySelector('#tbl-gang-detail_length')?.insertAdjacentHTML('beforeend', ib('flt-gd-length'));
+  document.querySelector('#tbl-gang-detail_filter')?.insertAdjacentHTML('beforeend', ib('flt-gd-search'));
   if (_gdHandlersBound) return;
   _gdHandlersBound = true;
   document.querySelectorAll('.dt-col-input').forEach(inp => inp.addEventListener('input', () =>
